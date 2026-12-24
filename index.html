@@ -160,6 +160,8 @@ details > summary { cursor: pointer; font-weight: 600; }
 .rodape-in { max-width: 1100px; margin: 0 auto; padding: 18px 16px 26px; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
 .rodape-in p { margin: 0; }
 .rodape-in a { color: var(--brand); }
+.rodape-faixa { background: var(--brand); color: var(--brand-ink); }
+.rodape-faixa .rodape-in { padding: 12px 16px; color: var(--brand-ink); font-size: 13px; }
 .rodape-nota { font-size: 12px; opacity: .85; }
 #printarea .gx { display: none; }
 .gitem { position: relative; }
@@ -195,9 +197,10 @@ details > summary { cursor: pointer; font-weight: 600; }
 <main id="view"></main>
 <footer class="rodape"><div class="rodape-in">
   <p>© 2026 Próxima Trilha. Todos os direitos reservados.</p>
-  <p>Desenvolvido por <b>Gil Pereira</b> · contato: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a></p>
+  <p>Desenvolvido por: <b>Gil Pereira</b> · Contato: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a></p>
   <p class="rodape-nota">Projeto independente, sem vínculo oficial com a UFT. Os dados do histórico são lidos e guardados apenas no navegador de cada aluno.</p>
-</div></footer>
+</div>
+  <div class="rodape-faixa"><div class="rodape-in"><p>Esta plataforma de orientação de matrícula se adequa somente aos alunos da Engenharia Ambiental, que seguem a matriz do PPC de 2022.</p></div></div></footer>
 <div id="tip" role="tooltip"></div>
 <div id="balao" role="tooltip"></div>
 <script type="module" src="js/app.js"></script>
