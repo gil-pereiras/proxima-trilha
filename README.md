@@ -3,6 +3,10 @@
 Painel acadêmico para estudantes de Engenharia Ambiental (UFT, Palmas), baseado no PPC 2022.
 Site estático: tudo roda no navegador, sem servidor e sem conta.
 
+**Endereço do site (GitHub Pages):** https://gil-pereiras.github.io/proxima-trilha/
+
+Para publicar: Settings → Pages → Deploy from a branch → `main` / `(root)`. O site é atualizado a cada envio para a `main`. Repositório privado exige plano pago do GitHub para usar o Pages.
+
 ## Requisitos acordados
 - Escopo: só Engenharia Ambiental, matriz do PPC 2022; cada aluno vê só o próprio painel.
 - Entrada: PDF do Histórico Escolar do SUAP, lido no navegador. Só se guarda período, disciplina, CH, nota, frequência e situação. Dados pessoais são descartados.
