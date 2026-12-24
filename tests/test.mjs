@@ -1,0 +1,20 @@
+import * as pdfjs from '../node_modules/pdfjs-dist/legacy/build/pdf.mjs';
+import fs from 'fs';
+import { lerPdf } from '../js/parser.js';
+import * as E from '../js/engine.js';
+const r = await lerPdf(pdfjs, new Uint8Array(fs.readFileSync(process.argv[2])));
+const est = E.construirEstado(r.tentativas, { ingresso: r.meta.ingresso, horasComplementares: 0 });
+const t = est.totais;
+console.log('periodo atual', est.periodoAtual, 'prazo', E.semestresContados(est));
+console.log('CH cumprida', t.chCumprida, '(SUAP 1695) ext', t.extCumprida, '(SUAP 270) opt', est.opt.horasCumpridas, '(120)', 'obr', t.obrCumprida, '(SUAP obr 1575)');
+console.log('andamento h', t.chAndamento, 'pend', t.chPendente, 'pct', (t.pctCumprido*100).toFixed(1));
+const cont = {}; for (const s of est.comps.values()) cont[s.status] = (cont[s.status]||0)+1; console.log(cont);
+console.log('IRA SUAP', r.resumo.ira, 'candidata', E.calcularIRA(r.tentativas).toFixed(2));
+console.log('outros', est.cl.outros.map(o=>o.nome).join('; '));
+console.log('optativas', est.cl.optativas.map(o=>o.nome+':'+o.situacao).join('; '));
+console.log('tranc', est.cl.trancamentos);
+for (const s of est.comps.values()) if (s.status==='bloqueada' && s.c.periodo<=6) console.log('bloq', s.c.nome, '<-', s.faltam.map(p=>E.POR_ID.get(p).nome).join(', '));
+console.log('liberadas', [...est.comps.values()].filter(s=>s.status==='liberada').map(s=>s.c.nome).join('; '));
+const rec = E.recomendar(est, {criterios:[]}); console.log('plano', rec.plano.map(p=>p.st.c.nome+'('+p.destrava+')').join('; '), rec.ch);
+for (const cp of [12,16,20]) { const s = E.simular(est,{credPorSemestre:cp}); console.log(cp, s.semestres.length, s.formatura, s.completo); }
+console.log(E.desempenhoPorSemestre(r.tentativas).map(s=>`${s.periodo}:${s.aprovadas}/${s.reprovadas} m=${s.media?.toFixed(1)}`).join(' | '));
