@@ -156,6 +156,11 @@ details > summary { cursor: pointer; font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 #printarea { display: none; }
+.rodape { margin-top: 40px; border-top: 1px solid var(--line); background: var(--surface); }
+.rodape-in { max-width: 1100px; margin: 0 auto; padding: 18px 16px 26px; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.rodape-in p { margin: 0; }
+.rodape-in a { color: var(--brand); }
+.rodape-nota { font-size: 12px; opacity: .85; }
 #printarea .gx { display: none; }
 .gitem { position: relative; }
 .gx { float: right; margin: -1px -3px 0 4px; border: 0; background: transparent; color: var(--ink-2); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 3px; border-radius: 3px; }
@@ -188,6 +193,11 @@ details > summary { cursor: pointer; font-weight: 600; }
   <nav class="tabs" role="tablist" id="tabs"></nav>
 </div></header>
 <main id="view"></main>
+<footer class="rodape"><div class="rodape-in">
+  <p>© 2026 Próxima Trilha. Todos os direitos reservados.</p>
+  <p>Desenvolvido por <b>Gil Pereira</b> · contato: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a></p>
+  <p class="rodape-nota">Projeto independente, sem vínculo oficial com a UFT. Os dados do histórico são lidos e guardados apenas no navegador de cada aluno.</p>
+</div></footer>
 <div id="tip" role="tooltip"></div>
 <div id="balao" role="tooltip"></div>
 <script type="module" src="js/app.js"></script>
