@@ -20,7 +20,7 @@ try { const salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); if (salvo) 
 if (!S.tentativas) { S = { ...S, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignora */ } };
 
-const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['trajetoria', 'Trajetória'], ['ementario', 'Ementário'], ['dados', 'Meus dados']];
+const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
 const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
 const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
@@ -359,7 +359,7 @@ function ementario() {
   };
   return `
   <section class="panel"><h2>Ementário</h2>
-    <p class="muted small" style="margin:4px 0 12px">Ementas de todos os componentes do curso, conforme o PPC 2022 (Resolução Consepe nº 65/2022, item 3.5). A bibliografia de cada componente está no PPC. ${S.demo ? '' : 'A etiqueta ao lado do nome mostra a sua situação na disciplina.'}</p>
+    <p class="muted small" style="margin:4px 0 12px">Ementas de todos os componentes do curso, conforme o PPC 2022 (Resolução Consepe nº 65/2022, item 3.5). A bibliografia de cada componente está no <a href="https://docs.uft.edu.br/share/s/tJEISFeETAKINqZVYvbC0w" target="_blank" rel="noopener">PPC do curso</a>. ${S.demo ? '' : 'A etiqueta ao lado do nome mostra a sua situação na disciplina.'}</p>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
       <label class="field" style="flex:1;min-width:240px">Buscar por nome ou assunto da ementa<input type="search" id="embusca" placeholder="ex.: hidrologia, licenciamento, solos" value="${esc(ementaBusca)}" autocomplete="off"></label>
       <label class="field">Período<select id="emper"><option value="todos">Todos</option>${grupos.map(([k, n]) => `<option value="${k}" ${String(ementaPeriodo) === String(k) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
