@@ -608,6 +608,10 @@ function importar() {
 
 // ---------- DIAGNÓSTICO E RELATO DE ERRO ----------
 // Só estrutura: sem nome, CPF, RG, filiação, nascimento, matrícula, notas ou frequência.
+// Google Forms que recebe os relatos. Preencha depois de criar o formulário (veja o README, seção "Reportar erro").
+// url: endereço terminado em /formResponse; campos: códigos "entry.NNNN" de cada pergunta (parágrafo).
+const FORMS = { url: '', campos: { desc: '', ctx: '', diag: '' } };
+const formsPronto = () => !!(FORMS.url && FORMS.campos.desc);
 function diagnostico() {
   const comp = (t) => {
     if (t.extracurricular) return null;
@@ -652,8 +656,23 @@ function textoRelato() {
     if (!$d('erro-desc').value.trim()) { $d('erro-msg').textContent = 'Descreva o erro primeiro.'; return; }
     try { await navigator.clipboard.writeText(textoRelato()); $d('erro-msg').textContent = 'Texto copiado.'; } catch { $d('erro-msg').textContent = 'Não consegui copiar. Selecione e copie o texto do campo.'; }
   };
-  $d('form-erro').onsubmit = (e) => {
+  $d('form-erro').onsubmit = async (e) => {
     e.preventDefault();
+    if (formsPronto()) {
+      const d = diagnostico(); const corpo = new URLSearchParams();
+      corpo.set(FORMS.campos.desc, $d('erro-desc').value.trim());
+      if (FORMS.campos.ctx) corpo.set(FORMS.campos.ctx, `Aba: ${S.aba} | Navegador: ${d.navegador} | Registros: ${d.totais.registros} | Não reconhecidos: ${d.totais.naoReconhecidos} | Situação outro: ${d.totais.situacaoOutro}`);
+      if (FORMS.campos.diag && $d('erro-diag').checked) corpo.set(FORMS.campos.diag, JSON.stringify(d));
+      $d('erro-enviar').disabled = true; $d('erro-msg').textContent = 'Enviando…';
+      try {
+        await fetch(FORMS.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: corpo });
+        const f = $d('erro-img').files[0];
+        if (f) baixar(f.name, f);
+        $d('erro-msg').textContent = f ? 'Relato enviado. A imagem foi baixada: envie-a por e-mail para gilvan.pereira@uft.edu.br, citando o relato.' : 'Relato enviado. Obrigado!';
+        $d('erro-desc').value = '';
+      } catch { $d('erro-msg').textContent = 'Não consegui enviar. Use "Copiar texto" e escreva para gilvan.pereira@uft.edu.br.'; }
+      $d('erro-enviar').disabled = false; return;
+    }
     const baixados = [];
     const f = $d('erro-img').files[0];
     if (f) { baixar(f.name, f); baixados.push('a imagem'); }

@@ -31,3 +31,14 @@ Para publicar: Settings → Pages → Deploy from a branch → `main` / `(root)`
 - `js/engine.js`: status, créditos, recomendação e simulação.
 - `js/app.js`, `index.html`: interface.
 - `tests/`: scripts de verificação (rodam contra um histórico local; não versionar PDFs).
+
+## Reportar erro (Google Forms)
+
+O link "Reportar erro" do rodapé envia o relato para um Google Forms. Enquanto o formulário não estiver configurado, o botão abre o e-mail do usuário com o texto pronto.
+
+1. Crie um formulário no Google Forms com três perguntas do tipo "Parágrafo": descrição, contexto e diagnóstico.
+2. No menu ⋮ do formulário, escolha "Receber link pré-preenchido", preencha qualquer texto nas três perguntas e clique em "Obter link".
+3. No link gerado, anote os códigos `entry.NNNN` de cada pergunta e o endereço do formulário (`.../forms/d/e/CÓDIGO/viewform`).
+4. Em `js/app.js`, preencha `FORMS`: `url` com `https://docs.google.com/forms/d/e/CÓDIGO/formResponse` e `campos` com os três códigos `entry.NNNN`.
+
+O Google Forms não aceita envio de arquivos de fora do Google, por isso a imagem do erro é baixada no aparelho do usuário para ser enviada por e-mail.
