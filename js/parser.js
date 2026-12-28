@@ -66,7 +66,17 @@ export function interpretar(pages) {
     if (!headers.length) { diag.paginas.push({ n: nPag, cabecalhos: [], ancoras: 0, linhas: 0, lidas: 0 }); continue; }
 
     // seções (cabeçalho -> linhas abaixo dele)
-    const secoes = headers.map((h) => ({ y: h.y, cols: h.x > 160 ? COL_EXT : COL, extra: extra || (tExtra && tExtra.y > h.y) || false }));
+    // As colunas da esquerda variam entre emissões do SUAP (tabela principal, "Atividade de Extensão", extracurriculares).
+    // Por isso a posição do código ("GRA.") de cada tabela define onde começam código e descrição.
+    const colunasDa = (h, k) => {
+      const yAbaixo = k + 1 < headers.length ? headers[k + 1].y : -Infinity;
+      const gx = items.filter((i) => /^GRA\.?$/.test(i.str.trim()) && i.y < h.y && i.y > yAbaixo && i.x > 120 && i.x < 260).map((i) => i.x).sort((a, b) => a - b);
+      if (!gx.length) return h.x > 160 ? COL_EXT : COL;
+      const g = gx[Math.floor(gx.length / 2)];
+      return [['periodo', 0, 80], ['matriz', 80, g - 15], ['codigo', g - 15, g + 35], ['nome', g + 35, 335],
+        ['turma', 335, 378], ['ch', 378, 418], ['nota', 418, 470], ['freq', 470, 515], ['situacao', 515, 700]];
+    };
+    const secoes = headers.map((h, k) => ({ y: h.y, cols: colunasDa(h, k), extra: extra || (tExtra && tExtra.y > h.y) || false }));
     const secaoDe = (y) => [...secoes].reverse().find((s) => s.y >= y) || secoes[0];
     if (tExtra) extra = true; // vale para as páginas seguintes
     const yFim = tResumo ? tResumo.y : -Infinity;
@@ -97,7 +107,7 @@ export function interpretar(pages) {
         periodo: txt('periodo') === '-' ? null : txt('periodo'),
         periodoMatriz: /^\d+$/.test(txt('matriz')) ? Number(txt('matriz')) : null,
         suap: codigo,
-        nome: txt('nome').replace(/\b2\d{4}\.[\w.]+\s*/g, '').replace(/\s+/g, ' ').trim(),
+        nome: txt('nome').replace(/\b2\d{4}\.[\w.]+\s*/g, '').replace(/\bG\.\d+\.\d+\w*\s*/g, '').replace(/\s+/g, ' ').trim(),
         ch: /^\d+$/.test(txt('ch')) ? Number(txt('ch')) : 0,
         nota: /^[\d.]+$/.test(nota) ? Number(nota) : null,
         freq: /^\d+$/.test(freq) ? Number(freq) : null,
