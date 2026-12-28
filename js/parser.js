@@ -63,7 +63,7 @@ export function interpretar(pages) {
       }
     }
     const headers = items.filter((i) => i.str.trim() === 'Código' && i.x > 130 && i.x < 230).sort((a, b) => b.y - a.y);
-    if (!headers.length) { diag.paginas.push({ n: nPag, cabecalhos: [], ancoras: 0, linhas: 0, lidas: 0 }); continue; }
+    if (!headers.length) { diag.paginas.push({ n: nPag, codigos: new Set(items.filter((i) => /^GRA\.?(\s*\d{4})?$/.test(i.str.trim()) && i.x > 120 && i.x < 260).map((i) => Math.round(i.y / 6))).size, cabecalhos: [], ancoras: 0, linhas: 0, lidas: 0 }); continue; }
 
     // seções (cabeçalho -> linhas abaixo dele)
     // As colunas da esquerda variam entre emissões do SUAP (tabela principal, "Atividade de Extensão", extracurriculares).
@@ -117,7 +117,9 @@ export function interpretar(pages) {
       });
     });
 
-    diag.paginas.push({ n: nPag, cabecalhos: headers.map((h) => Math.round(h.x)), tabelaExtensao: headers.some((h) => h.x > 160), blocoExtracurricular: !!(extra || tExtra), ancoras: ancoras.length, linhas: linhas.length, lidas: tentativas.length - antes });
+    // conferência independente das colunas: quantos códigos "GRA." existem na página, onde quer que estejam
+    const codigos = new Set(items.filter((i) => /^GRA\.?(\s*\d{4})?$/.test(i.str.trim()) && i.x > 120 && i.x < 260).map((i) => Math.round(i.y / 6))).size;
+    diag.paginas.push({ n: nPag, codigos, cabecalhos: headers.map((h) => Math.round(h.x)), tabelaExtensao: headers.some((h) => h.x > 160), blocoExtracurricular: !!(extra || tExtra), ancoras: ancoras.length, linhas: linhas.length, lidas: tentativas.length - antes });
   }
   return { tentativas, resumo, meta, diag };
 }

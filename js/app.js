@@ -44,7 +44,10 @@ function render() {
   recalcular();
   $('#tabs').innerHTML = ABAS.filter(([id]) => id !== 'painel').map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
   const v = { painel, disciplinas, desempenho, proximo, trajetoria, ementario, dados }[S.aba]();
-  const aviso = S.demo ? `<div class="banner info"><strong>Exemplo fictício.</strong> Os números abaixo são de um aluno inventado. Envie seu histórico do SUAP para ver os seus.<button class="btn" data-ir="dados">Enviar histórico</button></div>` : '';
+  const falhas = S.demo ? [] : (S.diag?.paginas || []).filter((p) => p.codigos > p.lidas);
+  const perdidos = falhas.reduce((a, p) => a + p.codigos - p.lidas, 0);
+  const avisoLeitura = perdidos ? `<div class="banner"><span><strong>Atenção: ${perdidos} disciplina${perdidos > 1 ? 's' : ''} do PDF não ${perdidos > 1 ? 'foram lidas' : 'foi lida'}</strong> (página${falhas.length > 1 ? 's' : ''} ${falhas.map((p) => p.n).join(', ')}). Os números abaixo podem estar incompletos. Em "Meus dados", baixe o diagnóstico e envie pelo "Reportar erro" no rodapé.</span><button class="btn" data-ir="dados">Meus dados</button></div>` : '';
+  const aviso = avisoLeitura + (S.demo ? `<div class="banner info"><strong>Exemplo fictício.</strong> Os números abaixo são de um aluno inventado. Envie seu histórico do SUAP para ver os seus.<button class="btn" data-ir="dados">Enviar histórico</button></div>` : '');
   $('#view').innerHTML = aviso + v;
   ligar();
 }
