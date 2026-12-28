@@ -2,6 +2,7 @@ import * as pdfjs from '../vendor/pdf.min.mjs';
 import { lerPdf, textoDoPdf, lerPaginas, norm } from './parser.js';
 import * as E from './engine.js';
 import { DEMO } from './demo.js';
+import { EMENTAS } from './ementario.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
 
@@ -19,7 +20,7 @@ try { const salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); if (salvo) 
 if (!S.tentativas) { S = { ...S, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignora */ } };
 
-const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
+const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['trajetoria', 'Trajetória'], ['ementario', 'Ementário'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
 const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
 const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
@@ -41,7 +42,7 @@ function recalcular() { est = E.construirEstado(S.tentativas, { ingresso: S.meta
 function render() {
   recalcular();
   $('#tabs').innerHTML = ABAS.map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
-  const v = { painel, disciplinas, desempenho, proximo, trajetoria, dados }[S.aba]();
+  const v = { painel, disciplinas, desempenho, proximo, trajetoria, ementario, dados }[S.aba]();
   const aviso = S.demo ? `<div class="banner info"><strong>Exemplo fictício.</strong> Os números abaixo são de um aluno inventado. Envie seu histórico do SUAP para ver os seus.<button class="btn" data-ir="dados">Enviar histórico</button></div>` : '';
   $('#view').innerHTML = aviso + v;
   ligar();
@@ -334,6 +335,50 @@ function trajetoria() {
   </section>`;
 }
 
+// ---------- EMENTÁRIO ----------
+let ementaBusca = ''; let ementaPeriodo = 'todos';
+const EM_COMP = new Map(E.COMPONENTES.map((c) => [c.nome, c]));
+const EM_OPT = new Map(E.OPTATIVAS.map((o) => [o.nome, o]));
+function ementario() {
+  const statusDe = (e) => {
+    const c = EM_COMP.get(e.nome);
+    if (c && c.tipo !== 'opt') return est.comps.get(c.id)?.status || null;
+    const o = EM_OPT.get(e.nome);
+    if (o && !S.demo) return est.opt.cumpridas.some((x) => x.optativaId === o.id) ? 'cumprida' : null;
+    return null;
+  };
+  const grupos = [...Array(10)].map((_, i) => [i + 1, `${i + 1}º período`]).concat([['opt', 'Optativas (rol aprovado pelo colegiado)']]);
+  const bloco = (e) => {
+    const c = EM_COMP.get(e.nome); const st = statusDe(e);
+    const pre = c && c.pre.length ? c.pre.map((id) => E.POR_ID.get(id).nome).join('; ') : '';
+    const chs = [`Teórica ${e.t} h`, `Prática ${e.p} h`, `Extensão ${e.e} h`].join(' · ');
+    return `<details class="em" data-em="${esc(norm(e.nome + ' ' + e.ementa))}" data-per="${e.periodo}">
+      <summary><span class="em-nome">${esc(e.nome)}</span><span class="em-meta small muted">${e.ch} h · ${esc(e.tipo)}</span>${st ? `<span class="badge b-${st}">${STATUS[st]}</span>` : ''}</summary>
+      <div class="em-corpo"><p class="small muted" style="margin:0 0 8px">${chs} · Total ${e.ch} h${pre ? ` · Pré-requisito${c.pre.length > 1 ? 's' : ''}: ${esc(pre)}` : ''}</p><p style="margin:0"><b>Ementa.</b> ${esc(e.ementa)}</p></div>
+    </details>`;
+  };
+  return `
+  <section class="panel"><h2>Ementário</h2>
+    <p class="muted small" style="margin:4px 0 12px">Ementas de todos os componentes do curso, conforme o PPC 2022 (Resolução Consepe nº 65/2022, item 3.5). A bibliografia de cada componente está no PPC. ${S.demo ? '' : 'A etiqueta ao lado do nome mostra a sua situação na disciplina.'}</p>
+    <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <label class="field" style="flex:1;min-width:240px">Buscar por nome ou assunto da ementa<input type="search" id="embusca" placeholder="ex.: hidrologia, licenciamento, solos" value="${esc(ementaBusca)}" autocomplete="off"></label>
+      <label class="field">Período<select id="emper"><option value="todos">Todos</option>${grupos.map(([k, n]) => `<option value="${k}" ${String(ementaPeriodo) === String(k) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <button class="btn alt" type="button" id="emabrir">Abrir todas</button><button class="btn alt" type="button" id="emfechar">Fechar todas</button>
+    </div>
+    <p class="small muted" id="emcont" style="margin:10px 0 0"></p>
+  </section>
+  ${grupos.map(([k, n]) => `<section class="panel em-grupo" data-grupo="${k}"><h3>${n}</h3><div class="em-lista">${EMENTAS.filter((e) => String(e.periodo) === String(k)).map(bloco).join('')}</div></section>`).join('')}`;
+}
+function filtrarEmenta() {
+  const q = norm(ementaBusca); let n = 0;
+  document.querySelectorAll('.em').forEach((d) => {
+    const ok = (!q || d.dataset.em.includes(q)) && (ementaPeriodo === 'todos' || d.dataset.per === String(ementaPeriodo));
+    d.hidden = !ok; if (ok) n++;
+  });
+  document.querySelectorAll('.em-grupo').forEach((g) => { g.hidden = !g.querySelector('.em:not([hidden])'); });
+  const c = document.getElementById('emcont'); if (c) c.textContent = `${n} componente${n === 1 ? '' : 's'} exibido${n === 1 ? '' : 's'}.`;
+}
+
 // ---------- DADOS ----------
 function dados() {
   const n = S.tentativas.length;
@@ -417,6 +462,14 @@ function ligar() {
   }
   document.querySelectorAll('[data-gsel]').forEach((el) => { el.onchange = () => { S.gradeSel = { ...(S.gradeSel || {}), [el.dataset.gsel]: el.checked }; salvar(); render(); }; });
   document.querySelectorAll('[data-hor]').forEach((i) => i.onchange = () => { const hs = E.lerHorarios(i.value); S.oferta.horarios = { ...(S.oferta.horarios || {}) }; if (hs.length) S.oferta.horarios[i.dataset.hor] = hs; else delete S.oferta.horarios[i.dataset.hor]; salvar(); render(); });
+  const eb = document.getElementById('embusca');
+  if (eb) {
+    eb.oninput = () => { ementaBusca = eb.value; filtrarEmenta(); };
+    on('emper', 'change', (e) => { ementaPeriodo = e.target.value; filtrarEmenta(); });
+    on('emabrir', 'click', () => document.querySelectorAll('.em:not([hidden])').forEach((d) => { d.open = true; }));
+    on('emfechar', 'click', () => document.querySelectorAll('.em').forEach((d) => { d.open = false; }));
+    filtrarEmenta();
+  }
   on('hist', 'change', (e) => lerHistorico(e.target.files[0]));
   on('limpa', 'click', () => { if (!window.__confirmaLimpar) { window.__confirmaLimpar = true; $('#limpa').textContent = 'Clique de novo para confirmar'; return; } window.__confirmaLimpar = false; try { localStorage.removeItem(KEY); } catch (e) { /* */ } S = { ...PADRAO, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; render(); });
   on('exporta', 'click', exportar);
