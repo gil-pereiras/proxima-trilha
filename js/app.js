@@ -647,6 +647,10 @@ function textoRelato() {
 (() => {
   const dlg = document.getElementById('dlg-erro'); if (!dlg) return;
   const $d = (id) => document.getElementById(id); let imgUrl = null;
+  if (formsPronto()) {
+    $d('erro-nota').innerHTML = 'O relato é enviado direto ao desenvolvedor. Se você anexar uma imagem, ela será baixada no seu aparelho: envie-a por e-mail para <b>gilvan.pereira@uft.edu.br</b>, citando o relato.';
+    $d('erro-enviar').textContent = 'Enviar relato';
+  }
   document.getElementById('reportar').onclick = (e) => { e.preventDefault(); $d('erro-msg').textContent = ''; dlg.showModal(); };
   $d('erro-fechar').onclick = () => dlg.close();
   $d('erro-img').onchange = (e) => {
@@ -672,7 +676,7 @@ function textoRelato() {
         const f = $d('erro-img').files[0];
         if (f) baixar(f.name, f);
         $d('erro-msg').textContent = f ? 'Relato enviado. A imagem foi baixada: envie-a por e-mail para gilvan.pereira@uft.edu.br, citando o relato.' : 'Relato enviado. Obrigado!';
-        $d('erro-desc').value = '';
+        $d('erro-desc').value = ''; $d('erro-msg').scrollIntoView({ block: 'nearest' });
       } catch { $d('erro-msg').textContent = 'Não consegui enviar. Use "Copiar texto" e escreva para gilvan.pereira@uft.edu.br.'; }
       $d('erro-enviar').disabled = false; return;
     }

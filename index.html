@@ -61,6 +61,8 @@ dialog#dlg-erro::backdrop { background: rgba(0,0,0,.45); }
 dialog#dlg-erro textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
 dialog#dlg-erro .field { display: grid; gap: 4px; margin-bottom: 12px; font-weight: 500; }
 dialog#dlg-erro .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+#erro-msg { background: var(--brand-soft); border: 2px solid color-mix(in srgb, var(--brand) 60%, var(--brand-soft)); border-radius: 8px; padding: 10px 12px; font-weight: 600; color: var(--ink); }
+#erro-msg:empty { display: none; }
 #erro-prev img { max-width: 100%; max-height: 160px; border-radius: 6px; border: 1px solid var(--line); margin-bottom: 10px; }
 .logo-link { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; cursor: pointer; }
 .logo-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 8px; }
@@ -250,7 +252,7 @@ details > summary { cursor: pointer; font-weight: 600; }
     <label class="field">Imagem do erro (opcional)<input type="file" id="erro-img" accept="image/*"></label>
     <div id="erro-prev"></div>
     <label class="chk"><input type="checkbox" id="erro-diag" checked> Anexar o diagnóstico técnico (só a estrutura do que foi lido, sem nome, CPF, matrícula, notas ou frequência)</label>
-    <p class="small muted" style="margin:8px 0">Este site não tem servidor. Ao enviar, abro seu programa de e-mail com o texto pronto para <b>gilvan.pereira@uft.edu.br</b> e baixo a imagem e o diagnóstico, para você anexá-los à mensagem.</p>
+    <p class="small muted" id="erro-nota" style="margin:8px 0">Este site não tem servidor. Ao enviar, abro seu programa de e-mail com o texto pronto para <b>gilvan.pereira@uft.edu.br</b> e baixo a imagem e o diagnóstico, para você anexá-los à mensagem.</p>
     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn alt" type="button" id="erro-copiar">Copiar texto</button><button class="btn alt" type="button" id="erro-fechar">Cancelar</button><button class="btn" type="submit" id="erro-enviar">Enviar por e-mail</button></div>
     <p class="small" id="erro-msg" role="status" style="margin:8px 0 0"></p>
   </form>
