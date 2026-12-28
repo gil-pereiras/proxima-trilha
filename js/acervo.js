@@ -1148,5 +1148,117 @@ export const ACERVO = {
 "ÁVILA, Geraldo. Cálculo: das funções de uma variável. 7. ed. Rio de Janeiro, RJ: LTC, 2003.": [
 "140996",
 0
+],
+"ALVARENGA, Alexandre Augusto [et al.]. Agrometeorologia: Princípios, Funcionalidades e Instrumentos de Medição. Ed. Erica, 2015.": [
+"5012509",
+1
+],
+"BERLO, David Kenneth. O processo da comunicação introdução a teoria e a prática. 10. ed. São Paulo, SP: Martins Fontes, 2003.": [
+"89975",
+0
+],
+"BERLO, David Kenneth. O processo da comunicação introdução a teoria e a prática. 10. ed. São Paulo. SP: Martins Fontes, 2003.": [
+"89975",
+0
+],
+"BERLO, David Kenneth. O processo da comunicação introdução a teoria e a prática. 10. ed. São Paulo: Martins Fontes, 2003.": [
+"89975",
+0
+],
+"BRASIL, Ministério do Meio Ambiente. Sistema Nacional de Unidades de Conservação da Natureza: Plano Estratégico Nacional de Áreas Protegidas. Brasília, DF: MMA/SBF, 2011. Disponível em: https://sigam.ambiente.sp.gov.br/sigam3/Repositorio/511/Documentos/ SNUC.pdf. Acesso em: 14 set. 2022.": [
+"139666",
+0
+],
+"CHEMICHARO, Carlos Augusto Lemos. Reatores anaeróbios. 2. ed., ampl. e atual. Belo Horizonte, MG: DESA/UFMG, 2007.": [
+"115075",
+0
+],
+"CUELLEN JR, Laury [et al.]. Métodos de estudos em biologia da conservação e manejo da vida silvestre. Curitiba, PR:UFPR. 2006.": [
+"84191",
+0
+],
+"DIANESE, José Carmine; MENDES, Marta Aguiar Sabo; URBEN, Arailde Fontes. Fungos em plantas no Brasil. Brasília: Escola Nacional de Gestão Agropecuária, 2019. Disponível em: https://enagro.agricultura.gov.br/gestao-do-conhecimento/livro-fungos-em-plantas-no-brasil/ FUNGOS_EM_PLANTAS_NO_BRASIL_2__Edicao_ampliada_e_revisada__2019._978_p..pdf. Acesso em: 06 set. 2022.": [
+"1663",
+0
+],
+"FUTUYAMA, Douglas. Biologia evolutiva. 3. ed. Ribeirão Preto, SP: FUNPEC, 2009.": [
+"111767",
+0
+],
+"GUIDORIZZI, Hamilton Luiz. Um curso de cálculo volume 1. 5.ed. Rio de Janeiro, RJ: LTC, 2001.": [
+"46011",
+0
+],
+"GUIDORIZZI, Hamilton Luiz. Um curso de cálculo volume 2. 5.ed. Rio de Janeiro, RJ: LTC, 2001.": [
+"142607",
+0
+],
+"GUIDORIZZI, Hamilton Luiz. Um curso de cálculo volume 3. 5.ed. Rio de Janeiro, RJ: LTC, 2002.": [
+"109249",
+0
+],
+"HALLIDAY, David. Física 3. 5. ed. Rio de Janeiro, RJ: LTC, 2010.": [
+"46443",
+0
+],
+"KNOTHE, Gerhard Knothe Jurgen. Manual do Biodiesel. São Paulo, SP: Edgard Blucher, 2007.": [
+"5025824",
+1
+],
+"KOLTZ, John C [et al.]. Química geral e reações químicas. 9. ed. São Paulo, SP: Cengage Learning, 2016. Disponível em: https://www.cengage.com.br/livro/ebook-quimica-geral-e- reacoes-quimicas-volume-1/. Acesso em: 25 ago. 2022.": [
+"5023256",
+1
+],
+"KREYSZIG, Erwin. Matemática superior 1. Rio de Janeiro, RJ: LTC, [19--].": [
+"46441",
+0
+],
+"LAKATOS, Eva Maria; MARCONI, Marina de Andrade. Fundamentos da metodologia científica. São Paulo, SP: Atlas, 2010.": [
+"106881",
+0
+],
+"MAXIMIANO, Antonio Cesar Amaru; VERONEZE, Fernando. Gestão de Projetos -Preditiva, ágil e estratégica.6. ed. São Paulo-SP: Atlas, 2022.": [
+"5012257",
+1
+],
+"MCCAHAN, Susan[et. al.]. Projetos de engenharia: uma introdução. São Paulo, SP: LTC, 2017.": [
+"5019777",
+1
+],
+"MIHELHIC, James R; ZIMMERMAN, Julie Beth. Engenharia ambiental: Fundamentos, sustentabilidade e projeto. 2. ed. Rio de Janeiro, RJ: LTC, 2018.": [
+"5018271",
+1
+],
+"PICONE, Stela C. Bertrol. A prática de ensino e o estágio supervisionado. 24. ed. Campinas, SP: Papirus, 2011.": [
+"116291",
+0
+],
+"PRIMARK, Richard B. Biologia da conservação. Londrina, PR: Planta, 2001.": [
+"126021",
+0
+],
+"REZENDE, Leonardo Pereira. Avanços e contradições do licenciamento ambiental de barragens hidrelétricas. Belo Horizonte, MG: Fórum, 2007.": [
+"112297",
+0
+],
+"RUSSELL, John Blair. Quimica geral volume 1. 2a ed. São Paulo, SP: Pearson Makron Books, 1994.": [
+"102072",
+0
+],
+"SPERLING, Marcos Von. Introdução à qualidade das águas e tratamento de esgotos.4. ed. Ed. da UFMG, 2011.": [
+"110280",
+0
+],
+"TOLMASQUI, Maurício Tiomno. Fontes renováveis de energia no Brasil. Rio de Janeiro, RJ: Interciência, 2003.": [
+"91971",
+0
+],
+"XAVIER DA SILVA, Jorge; ZALDAN, Ricardo Tavares. Geoprocessamento & análise ambiental: aplicações. 7. ed. Rio de Janeiro, RJ: Bertrand Brasil, 2013.": [
+"125677",
+0
+],
+"ZILL, Dennis G. Equações diferenciais volume 2. São Paulo, SP: Pearson Makron Books, 2001.": [
+"93776",
+0
 ]
 };
