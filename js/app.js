@@ -3,6 +3,7 @@ import { lerPdf, textoDoPdf, lerPaginas, norm } from './parser.js';
 import * as E from './engine.js';
 import { DEMO } from './demo.js';
 import { EMENTAS } from './ementario.js';
+import { ACERVO } from './acervo.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
 
@@ -347,6 +348,11 @@ function tituloDaReferencia(ref) {
   return /\s/.test(antes) ? antes : t.replace(/:/g, ' ');
 }
 const linkAcervo = (ref) => `${PERGAMUM}?for=TITULO&q=${encodeURIComponent(tituloDaReferencia(ref))}&page=1&perPage=20&orderBy=obra&direction=C`;
+function aAcervo(ref) {
+  const a = ACERVO[ref];
+  if (a) return ` <a class="acervo" href="https://uft.pergamum.com.br/acervo/${a[0]}" target="_blank" rel="noopener">${a[1] ? 'Ver no acervo (e-book)' : 'Ver no acervo'}</a>`;
+  return ` <a class="acervo busca" href="${esc(linkAcervo(ref))}" target="_blank" rel="noopener">Buscar no acervo</a>`;
+}
 let ementaBusca = ''; let ementaPeriodo = 'todos';
 const EM_COMP = new Map(E.COMPONENTES.map((c) => [c.nome, c]));
 const EM_OPT = new Map(E.OPTATIVAS.map((o) => [o.nome, o]));
@@ -365,12 +371,12 @@ function ementario() {
     const chs = [`Teórica ${e.t} h`, `Prática ${e.p} h`, `Extensão ${e.e} h`].join(' · ');
     return `<details class="em" data-em="${esc(norm(e.nome + ' ' + e.ementa))}" data-per="${e.periodo}">
       <summary><span class="em-nome">${esc(e.nome)}</span><span class="em-meta small muted">${e.ch} h · ${esc(e.tipo)}</span>${st ? `<span class="badge b-${st}">${STATUS[st]}</span>` : ''}</summary>
-      <div class="em-corpo"><p class="small muted" style="margin:0 0 8px">${chs} · Total ${e.ch} h${pre ? ` · Pré-requisito${c.pre.length > 1 ? 's' : ''}: ${esc(pre)}` : ''}</p><p style="margin:0"><b>Ementa.</b> ${esc(e.ementa)}</p>${(e.b || []).length || (e.c || []).length ? `<div class="em-bib"><h4>Bibliografia básica</h4><ol>${(e.b || []).map((t) => `<li>${esc(t)} <a class="acervo" href="${esc(linkAcervo(t))}" target="_blank" rel="noopener">Buscar no acervo</a></li>`).join('')}</ol><h4>Bibliografia complementar</h4><ol>${(e.c || []).map((t) => `<li>${esc(t)} <a class="acervo" href="${esc(linkAcervo(t))}" target="_blank" rel="noopener">Buscar no acervo</a></li>`).join('')}</ol></div>` : ''}</div>
+      <div class="em-corpo"><p class="small muted" style="margin:0 0 8px">${chs} · Total ${e.ch} h${pre ? ` · Pré-requisito${c.pre.length > 1 ? 's' : ''}: ${esc(pre)}` : ''}</p><p style="margin:0"><b>Ementa.</b> ${esc(e.ementa)}</p>${(e.b || []).length || (e.c || []).length ? `<div class="em-bib"><h4>Bibliografia básica</h4><ol>${(e.b || []).map((t) => `<li>${esc(t)}${aAcervo(t)}</li>`).join('')}</ol><h4>Bibliografia complementar</h4><ol>${(e.c || []).map((t) => `<li>${esc(t)}${aAcervo(t)}</li>`).join('')}</ol></div>` : ''}</div>
     </details>`;
   };
   return `
   <section class="panel"><h2>Ementário</h2>
-    <p class="muted small" style="margin:4px 0 12px">Ementas de todos os componentes do curso, conforme o PPC 2022 (Resolução Consepe nº 65/2022, item 3.5). A bibliografia básica e complementar de cada componente vem do <a href="https://docs.uft.edu.br/share/s/tJEISFeETAKINqZVYvbC0w" target="_blank" rel="noopener">PPC do curso</a>, ao final de cada ementa, com um link para buscar a obra no acervo da biblioteca da UFT (Pergamum). ${S.demo ? '' : 'A etiqueta ao lado do nome mostra a sua situação na disciplina.'}</p>
+    <p class="muted small" style="margin:4px 0 12px">Ementas de todos os componentes do curso, conforme o PPC 2022 (Resolução Consepe nº 65/2022, item 3.5). A bibliografia básica e complementar de cada componente vem do <a href="https://docs.uft.edu.br/share/s/tJEISFeETAKINqZVYvbC0w" target="_blank" rel="noopener">PPC do curso</a>, ao final de cada ementa, com link para a obra no acervo da biblioteca da UFT (Pergamum) quando ela consta no catálogo, ou uma busca por título quando não foi localizada. ${S.demo ? '' : 'A etiqueta ao lado do nome mostra a sua situação na disciplina.'}</p>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
       <label class="field" style="flex:1;min-width:240px">Buscar por nome ou assunto da ementa<input type="search" id="embusca" placeholder="ex.: hidrologia, licenciamento, solos" value="${esc(ementaBusca)}" autocomplete="off"></label>
       <label class="field">Período<select id="emper"><option value="todos">Todos</option>${grupos.map(([k, n]) => `<option value="${k}" ${String(ementaPeriodo) === String(k) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
