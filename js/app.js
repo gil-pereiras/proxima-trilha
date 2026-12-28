@@ -613,7 +613,7 @@ function importar() {
 // Só estrutura: sem nome, CPF, RG, filiação, nascimento, matrícula, notas ou frequência.
 // Google Forms que recebe os relatos. Preencha depois de criar o formulário (veja o README, seção "Reportar erro").
 // url: endereço terminado em /formResponse; campos: códigos "entry.NNNN" de cada pergunta (parágrafo).
-const FORMS = { url: '', campos: { desc: '', ctx: '', diag: '' } };
+const FORMS = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSebiYRoOGEXj1RT1J2o-BKaSp5ubQczx_RXKGAXf6ZEap70jg/formResponse', campos: { desc: 'entry.2140662091', ctx: 'entry.1928685438', diag: 'entry.1117246489' } };
 const formsPronto = () => !!(FORMS.url && FORMS.campos.desc);
 function diagnostico() {
   const comp = (t) => {
