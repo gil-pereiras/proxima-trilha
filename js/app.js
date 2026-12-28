@@ -42,7 +42,7 @@ function recalcular() { est = E.construirEstado(S.tentativas, { ingresso: S.meta
 
 function render() {
   recalcular();
-  $('#tabs').innerHTML = ABAS.map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
+  $('#tabs').innerHTML = ABAS.filter(([id]) => id !== 'painel').map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
   const v = { painel, disciplinas, desempenho, proximo, trajetoria, ementario, dados }[S.aba]();
   const aviso = S.demo ? `<div class="banner info"><strong>Exemplo fictício.</strong> Os números abaixo são de um aluno inventado. Envie seu histórico do SUAP para ver os seus.<button class="btn" data-ir="dados">Enviar histórico</button></div>` : '';
   $('#view').innerHTML = aviso + v;
@@ -425,7 +425,7 @@ function dados() {
 // ---------- eventos ----------
 function ligar() {
   document.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => { S.aba = b.dataset.aba; salvar(); render(); window.scrollTo(0, 0); });
-  document.querySelectorAll('[data-ir]').forEach((b) => b.onclick = () => { S.aba = b.dataset.ir; salvar(); render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('[data-ir]').forEach((b) => b.onclick = (ev) => { ev.preventDefault(); S.aba = b.dataset.ir; salvar(); render(); window.scrollTo(0, 0); });
   document.querySelectorAll('[data-filtro]').forEach((b) => b.onclick = () => { S.filtro = b.dataset.filtro; S.aba = 'disciplinas'; salvar(); render(); });
   document.querySelectorAll('[data-crit]').forEach((i) => i.onchange = () => { S.criterios = [...document.querySelectorAll('[data-crit]:checked')].map((x) => x.dataset.crit); salvar(); render(); });
   document.querySelectorAll('[data-cred]').forEach((b) => b.onclick = () => { S.credSem = Number(b.dataset.cred); salvar(); render(); });

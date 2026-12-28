@@ -53,6 +53,8 @@ header.top { background: var(--brand); color: var(--brand-ink); border-bottom: 4
 .top-in { max-width: 1100px; margin: 0 auto; padding: 14px 16px 0; }
 .brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .brand h1 { font-size: 24px; } .brand-sub { opacity: .85; font-size: 13px; margin-left: 6px; }
+.logo-link { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; cursor: pointer; }
+.logo-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 8px; }
 .logo-wrap { position: relative; display: flex; align-items: center; padding-right: 44px; }
 .logo-circ { width: 64px; height: 64px; border-radius: 50%; background: #eaf3f2; border: 3px solid #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .logo-simb { width: 40px; height: 40px; display: block; background: var(--brand); -webkit-mask: url(img/logo.png) center / contain no-repeat; mask: url(img/logo.png) center / contain no-repeat; }
@@ -215,8 +217,10 @@ details > summary { cursor: pointer; font-weight: 600; }
 <body>
 <header class="top"><div class="top-in">
   <div class="brand">
-    <div class="logo-wrap"><div class="logo-circ"><i class="logo-simb" role="img" aria-label="Símbolo: trilha com marcador de destino"></i></div><span class="selo-beta" title="Versão beta: em teste, pode ter erros">Beta</span></div>
+  <a class="logo-link" href="#" data-ir="painel" data-tip="Início: Painel" aria-label="Início: Painel">
+    <div class="logo-wrap"><div class="logo-circ"><i class="logo-simb" role="img" aria-label="Símbolo: trilha com marcador de destino"></i></div><span class="selo-beta">Beta</span></div>
     <h1 class="logo-nome">Próxima<br>Trilha</h1>
+  </a>
     <span class="brand-sub">Engenharia Ambiental · UFT Palmas · matriz do PPC 2022</span>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
