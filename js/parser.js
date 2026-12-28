@@ -38,7 +38,10 @@ export function interpretar(pages) {
   let extra = false;
   let resumo = null;
   const meta = {};
+  const diag = { paginas: [], resumoLido: false, resumoExtensao: null };
+  let nPag = 0;
   for (const items of pages) {
+    nPag++;
     const textoPag = items.map((i) => i.str).join(' ');
     const mIng = textoPag.match(/Ingresso:\s*(\d{4}\/[12])/);
     if (mIng && !meta.ingresso) meta.ingresso = mIng[1];
@@ -54,12 +57,13 @@ export function interpretar(pages) {
         .sort((p, q) => p.x - q.x).map((i) => Number(i.str.replace(',', '.')));
       if (nums.length >= 11) {
         const [oP, oC, pP, pC, aP, aC, eP, eC, tP, tC, ira] = nums.slice(-11);
+        diag.resumoLido = true; diag.resumoExtensao = { prev: eP, cumprida: eC };
         resumo = { obrigatoria: { prev: oP, cumprida: oC }, optativa: { prev: pP, cumprida: pC },
           complementar: { prev: aP, cumprida: aC }, extensao: { prev: eP, cumprida: eC }, total: { prev: tP, cumprida: tC }, ira };
       }
     }
     const headers = items.filter((i) => i.str.trim() === 'Código' && i.x > 130 && i.x < 230).sort((a, b) => b.y - a.y);
-    if (!headers.length) continue;
+    if (!headers.length) { diag.paginas.push({ n: nPag, cabecalhos: [], ancoras: 0, linhas: 0, lidas: 0 }); continue; }
 
     // seções (cabeçalho -> linhas abaixo dele)
     const secoes = headers.map((h) => ({ y: h.y, cols: h.x > 160 ? COL_EXT : COL, extra: extra || (tExtra && tExtra.y > h.y) || false }));
@@ -71,6 +75,7 @@ export function interpretar(pages) {
       .sort((a, b) => b.y - a.y);
     // descarta âncoras "-" que não sejam linha de tabela (precisam ter código GRA. na mesma altura)
     const linhas = ancoras.filter((a) => items.some((i) => colDe(i.x, secaoDe(a.y).cols) === 'codigo' && /GRA\./.test(i.str) && Math.abs(i.y - a.y) < 8));
+    const antes = tentativas.length;
     linhas.forEach((a, k) => {
       const cima = k === 0 ? a.y + 14 : (linhas[k - 1].y + a.y) / 2;
       const baixo = k === linhas.length - 1 ? a.y - 14 : (a.y + linhas[k + 1].y) / 2;
@@ -102,8 +107,9 @@ export function interpretar(pages) {
       });
     });
 
+    diag.paginas.push({ n: nPag, cabecalhos: headers.map((h) => Math.round(h.x)), tabelaExtensao: headers.some((h) => h.x > 160), blocoExtracurricular: !!(extra || tExtra), ancoras: ancoras.length, linhas: linhas.length, lidas: tentativas.length - antes });
   }
-  return { tentativas, resumo, meta };
+  return { tentativas, resumo, meta, diag };
 }
 
 /** Lê o PDF usando pdfjs (passado pelo chamador) */

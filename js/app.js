@@ -406,8 +406,8 @@ function dados() {
   </section>
   <section class="panel"><h2>Dados guardados neste navegador</h2>
     ${S.demo ? '<p>Exemplo fictício carregado.</p>' : `<p class="num">${n} registros de disciplinas${S.meta.ingresso ? `, ingresso em ${esc(S.meta.ingresso)}` : ''}${S.meta.matriz ? `, ${esc(S.meta.matriz)}` : ''}.</p>`}
-    <p class="small muted">Nada é enviado a servidor. Os dados ficam só neste navegador; limpar os dados do site ou trocar de aparelho apaga tudo. Use o backup para levar seus dados.</p>
-    <div class="row"><button class="btn alt" id="exporta">Copiar backup (JSON)</button><button class="btn alt" id="mostra-importa">Restaurar backup</button><button class="btn alt" id="limpa">Apagar meus dados</button></div>
+    <p class="small muted">Nada é enviado a servidor. Os dados ficam só neste navegador; limpar os dados do site ou trocar de aparelho apaga tudo. O <b>diagnóstico</b> é um arquivo só com a estrutura lida do PDF (períodos, códigos, disciplinas, carga horária e o texto da situação), sem nome, CPF, matrícula, notas ou frequência; serve para achar problemas de leitura. Use o backup para levar seus dados.</p>
+    <div class="row"><button class="btn alt" id="baixardiag" title="Arquivo só com a estrutura lida do PDF, sem dados pessoais">Baixar diagnóstico</button><button class="btn alt" id="exporta">Copiar backup (JSON)</button><button class="btn alt" id="mostra-importa">Restaurar backup</button><button class="btn alt" id="limpa">Apagar meus dados</button></div>
     <div id="area-backup" style="margin-top:10px"></div>
   </section>
   <section class="panel"><h2>Como as regras foram aplicadas</h2>
@@ -490,6 +490,7 @@ function ligar() {
   on('hist', 'change', (e) => lerHistorico(e.target.files[0]));
   on('limpa', 'click', () => { if (!window.__confirmaLimpar) { window.__confirmaLimpar = true; $('#limpa').textContent = 'Clique de novo para confirmar'; return; } window.__confirmaLimpar = false; try { localStorage.removeItem(KEY); } catch (e) { /* */ } S = { ...PADRAO, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; render(); });
   on('exporta', 'click', exportar);
+  on('baixardiag', 'click', baixarDiag);
   on('mostra-importa', 'click', () => { $('#area-backup').innerHTML = '<textarea id="txt" rows="5" style="width:100%" aria-label="Backup em JSON" placeholder="Cole aqui o JSON do backup"></textarea><p><button class="btn" id="importa">Restaurar</button></p>'; $('#importa').onclick = importar; });
   const busca = $('#busca');
   if (busca) { busca.oninput = () => { buscaTxt = busca.value; filtrarBusca(); }; filtrarBusca(); }
@@ -567,7 +568,7 @@ async function lerHistorico(file) {
   try {
     const r = await lerPdf(pdfjs, new Uint8Array(await file.arrayBuffer()));
     if (!r.tentativas.length) throw new Error('Não encontrei a tabela de componentes curriculares. Confirme que é o Histórico Escolar do SUAP.');
-    S = { ...S, tentativas: r.tentativas.map(({ extracurricular, periodo, periodoMatriz, suap, nome, ch, nota, freq, situacao, situacaoRaw }) => ({ extracurricular, periodo, periodoMatriz, suap, nome, ch, nota, freq, situacao, situacaoRaw })), meta: r.meta, resumo: r.resumo ? { ira: r.resumo.ira } : null, horasComplementares: Math.min(30, r.resumo?.complementar?.cumprida || 0), demo: false, aba: 'painel' };
+    S = { ...S, tentativas: r.tentativas.map(({ extracurricular, periodo, periodoMatriz, suap, nome, ch, nota, freq, situacao, situacaoRaw }) => ({ extracurricular, periodo, periodoMatriz, suap, nome, ch, nota, freq, situacao, situacaoRaw })), meta: r.meta, diag: r.diag, resumo: r.resumo ? { ira: r.resumo.ira } : null, horasComplementares: Math.min(30, r.resumo?.complementar?.cumprida || 0), demo: false, aba: 'painel' };
     salvar(); render();
   } catch (e) { msg.innerHTML = `<span class="miss">Não consegui ler o arquivo. ${esc(e.message)}</span>`; }
 }
@@ -603,6 +604,64 @@ function importar() {
     salvar(); render();
   } catch (e) { $('#area-backup').insertAdjacentHTML('beforeend', '<p class="miss small">JSON inválido.</p>'); }
 }
+
+
+// ---------- DIAGNÓSTICO E RELATO DE ERRO ----------
+// Só estrutura: sem nome, CPF, RG, filiação, nascimento, matrícula, notas ou frequência.
+function diagnostico() {
+  const comp = (t) => {
+    if (t.extracurricular) return null;
+    const c = E.COMPONENTES.find((x) => x.suap && x.suap === t.suap) || E.COMPONENTES.find((x) => norm(x.nome) === norm(t.nome));
+    return c ? c.id : null;
+  };
+  return {
+    app: 'Próxima Trilha', atualizacao: '28/12/2026', gerado: new Date().toISOString().slice(0, 10),
+    navegador: navigator.userAgent.replace(/\s*\(.*?\)/, '').slice(0, 120),
+    demo: !!S.demo, matrizLida: S.meta?.matriz || null, ingresso: S.meta?.ingresso || null,
+    leitura: S.diag || null,
+    resumoExtensao: S.diag?.resumoExtensao || null,
+    registros: S.demo ? [] : S.tentativas.map((t) => ({
+      periodo: t.periodo, codigoSuap: t.suap, disciplina: t.nome, ch: t.ch, bloco: t.extracurricular ? 'extracurricular' : 'principal',
+      situacaoTextoOriginal: t.situacaoRaw, situacaoInterpretada: t.situacao, componenteReconhecido: comp(t),
+    })),
+    totais: { registros: S.demo ? 0 : S.tentativas.length, naoReconhecidos: S.demo ? 0 : S.tentativas.filter((t) => !t.extracurricular && !comp(t)).length,
+      situacaoOutro: S.demo ? 0 : S.tentativas.filter((t) => t.situacao === 'outro').length },
+  };
+}
+function baixar(nome, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const baixarDiag = () => baixar('diagnostico-proxima-trilha.json', new Blob([JSON.stringify(diagnostico(), null, 1)], { type: 'application/json' }));
+function textoRelato() {
+  const d = diagnostico();
+  return `Relato de erro - Próxima Trilha\n\n${document.getElementById('erro-desc').value.trim()}\n\n---\nAba: ${S.aba} | Navegador: ${d.navegador} | Registros lidos: ${d.totais.registros} | Não reconhecidos: ${d.totais.naoReconhecidos} | Situação "outro": ${d.totais.situacaoOutro}\n(Anexe a imagem e o diagnóstico baixados.)`;
+}
+(() => {
+  const dlg = document.getElementById('dlg-erro'); if (!dlg) return;
+  const $d = (id) => document.getElementById(id); let imgUrl = null;
+  document.getElementById('reportar').onclick = (e) => { e.preventDefault(); $d('erro-msg').textContent = ''; dlg.showModal(); };
+  $d('erro-fechar').onclick = () => dlg.close();
+  $d('erro-img').onchange = (e) => {
+    const f = e.target.files[0]; if (imgUrl) URL.revokeObjectURL(imgUrl);
+    if (!f) { $d('erro-prev').innerHTML = ''; return; }
+    if (f.size > 8 * 1024 * 1024) { $d('erro-msg').textContent = 'Imagem acima de 8 MB. Escolha uma menor.'; e.target.value = ''; return; }
+    imgUrl = URL.createObjectURL(f); $d('erro-prev').innerHTML = `<img src="${imgUrl}" alt="Pré-visualização da imagem do erro">`;
+  };
+  $d('erro-copiar').onclick = async () => {
+    if (!$d('erro-desc').value.trim()) { $d('erro-msg').textContent = 'Descreva o erro primeiro.'; return; }
+    try { await navigator.clipboard.writeText(textoRelato()); $d('erro-msg').textContent = 'Texto copiado.'; } catch { $d('erro-msg').textContent = 'Não consegui copiar. Selecione e copie o texto do campo.'; }
+  };
+  $d('form-erro').onsubmit = (e) => {
+    e.preventDefault();
+    const baixados = [];
+    const f = $d('erro-img').files[0];
+    if (f) { baixar(f.name, f); baixados.push('a imagem'); }
+    if ($d('erro-diag').checked) { baixarDiag(); baixados.push('o diagnóstico'); }
+    location.href = `mailto:gilvan.pereira@uft.edu.br?subject=${encodeURIComponent('Reportar erro - Próxima Trilha')}&body=${encodeURIComponent(textoRelato())}`;
+    $d('erro-msg').textContent = baixados.length ? `Abri o e-mail. Anexe ${baixados.join(' e ')} (já baixados) antes de enviar. Se o e-mail não abriu, use "Copiar texto" e escreva para gilvan.pereira@uft.edu.br.` : 'Abri o e-mail. Se ele não abriu, use "Copiar texto" e escreva para gilvan.pereira@uft.edu.br.';
+  };
+})();
 
 // tooltip
 const tip = $('#tip');
