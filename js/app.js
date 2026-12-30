@@ -23,8 +23,7 @@ const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } cat
 
 const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['fluxograma', 'Fluxograma'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
-const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
-const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
+const badge = (s) => `<span class="badge b-${s}">${STATUS[s]}</span>`;
 const nomeDe = (id) => E.POR_ID.get(id).nome;
 
 let est = null;
@@ -72,11 +71,11 @@ function painel() {
   <section class="panel">
     <h2>Progresso do curso</h2>
     <div class="stack" style="margin-top:12px" role="img" aria-label="Cumprido ${pct(t.pctCumprido)}, em andamento ${pct(t.pctAndamento)}, pendente ${pct(t.pctPendente)}">
-      <div style="flex:${t.chCumprida};background:var(--ok)" data-tip="Cumprido: ${int(t.chCumprida)} h (${pct(t.pctCumprido)})"></div>
-      <div style="flex:${t.chAndamento};background:var(--run)" data-tip="Em andamento: ${int(t.chAndamento)} h (${pct(t.pctAndamento)})"></div>
+      <div style="flex:${t.chCumprida};background:var(--st-cum)" data-tip="Cumprido: ${int(t.chCumprida)} h (${pct(t.pctCumprido)})"></div>
+      <div style="flex:${t.chAndamento};background:var(--st-and)" data-tip="Em andamento: ${int(t.chAndamento)} h (${pct(t.pctAndamento)})"></div>
       <div style="flex:${t.chPendente};background:var(--surface-2)" data-tip="Pendente: ${int(t.chPendente)} h (${pct(t.pctPendente)})"></div>
     </div>
-    <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Cumprido ${pct(t.pctCumprido)}</span><span><i class="sw" style="background:var(--run)"></i>Em andamento ${pct(t.pctAndamento)}</span><span><i class="sw" style="background:var(--surface-2);border:1px solid var(--line)"></i>Pendente ${pct(t.pctPendente)}</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--st-cum)"></i>Cumprido ${pct(t.pctCumprido)}</span><span><i class="sw" style="background:var(--st-and)"></i>Em andamento ${pct(t.pctAndamento)}</span><span><i class="sw" style="background:var(--surface-2);border:1px solid var(--line)"></i>Pendente ${pct(t.pctPendente)}</span></div>
     <div style="margin-top:14px">${t.categorias.map(barraCat).join('')}</div>
     <div class="row small muted" style="margin-top:8px">Atividades complementares: <label class="field" style="flex-direction:row;align-items:center;gap:8px">horas cumpridas <input id="ac" type="number" min="0" max="30" step="5" value="${S.horasComplementares}" style="width:80px"></label> (informe você mesmo; o SUAP só lança depois de validadas).</div>
   </section>
@@ -101,7 +100,7 @@ function avisoRitmo() {
 }
 function barraCat(c) {
   const f = c.feito / c.total * 100, a = c.andamento / c.total * 100;
-  return `<div class="bar-row"><div>${c.nome}</div><div class="bar" role="img" aria-label="${c.nome}: ${c.feito} de ${c.total} horas"><i style="width:${f}%;background:var(--ok)"></i><i style="width:${a}%;background:var(--run)"></i></div><div class="num small muted">${int(c.feito)}${c.andamento ? ` + ${int(c.andamento)}` : ''} / ${c.total} h</div></div>`;
+  return `<div class="bar-row"><div>${c.nome}</div><div class="bar" role="img" aria-label="${c.nome}: ${c.feito} de ${c.total} horas"><i style="width:${f}%;background:var(--st-cum)"></i><i style="width:${a}%;background:var(--st-and)"></i></div><div class="num small muted">${int(c.feito)}${c.andamento ? ` + ${int(c.andamento)}` : ''} / ${c.total} h</div></div>`;
 }
 
 // ---------- DISCIPLINAS ----------
@@ -122,7 +121,7 @@ function disciplinas() {
       const lib = [...(est.filhos.get(c.id))];
       const hist = histCelula(s);
       const pre = c.pre.length ? c.pre.map((id) => `<div class="${est.comps.get(id).cumprida ? '' : 'miss'}">${esc(nomeDe(id))}${est.comps.get(id).cumprida ? ' <span class="muted">✓</span>' : est.comps.get(id).andamento ? ' (cursando)' : ' (falta)'}</div>`).join('') : '<span class="muted">Nenhum</span>';
-      html += `<tr class="comp" data-id="${c.id}"><td><b>${esc(c.nome)}</b>${c.tipo === 'ext' ? ' <span class="badge b-andamento">extensão</span>' : ''}${c.tipo === 'opt' && s.optativa ? `<div class="small muted">${esc(s.optativa.nome)}${s.optativa.externa ? ' (fora do catálogo)' : ''}</div>` : ''}</td>
+      html += `<tr class="comp" data-id="${c.id}"><td><b>${esc(c.nome)}</b>${c.tipo === 'ext' ? ' <span class="badge b-ext">extensão</span>' : ''}${c.tipo === 'opt' && s.optativa ? `<div class="small muted">${esc(s.optativa.nome)}${s.optativa.externa ? ' (fora do catálogo)' : ''}</div>` : ''}</td>
         <td class="num">${c.ch} h · ${c.cred}</td><td>${badge(s.status)}</td><td class="small">${pre}</td>
         <td class="small">${lib.length ? lib.map((id) => esc(nomeDe(id))).join('<br>') : '<span class="muted">Nenhuma</span>'}</td><td class="small">${hist}</td></tr>`;
     }
@@ -201,13 +200,13 @@ function graficoCreditos(sem0) {
     const x = pad.l + (W - pad.l - pad.r) * (i + 0.5) / sem.length - bw / 2;
     const ya = yv(s.credAprovados), yr = yv(s.credAprovados + s.credReprovados);
     const tip = `${s.periodo}: ${cred(s.credAprovados)} créd. aprovados (${s.aprovadas}), ${cred(s.credReprovados)} reprovados (${s.reprovadas})`;
-    if (s.credAprovados) g += `<rect x="${x}" y="${ya}" width="${bw}" height="${yv(0) - ya}" rx="3" fill="var(--ok)" data-tip="${tip}"/>`;
+    if (s.credAprovados) g += `<rect x="${x}" y="${ya}" width="${bw}" height="${yv(0) - ya}" rx="3" fill="var(--st-cum)" data-tip="${tip}"/>`;
     if (s.credReprovados) g += `<rect x="${x}" y="${yr}" width="${bw}" height="${ya - yr - (s.credAprovados ? 2 : 0)}" rx="3" fill="var(--bad)" data-tip="${tip}"/>`;
-    if (s.credCursando) g += `<rect x="${x}" y="${yv(s.credCursando)}" width="${bw}" height="${yv(0) - yv(s.credCursando)}" rx="3" fill="none" stroke="var(--run)" stroke-width="2" stroke-dasharray="4 3" data-tip="${s.periodo}: ${cred(s.credCursando)} créd. em andamento"/>`;
+    if (s.credCursando) g += `<rect x="${x}" y="${yv(s.credCursando)}" width="${bw}" height="${yv(0) - yv(s.credCursando)}" rx="3" fill="none" stroke="var(--st-and)" stroke-width="2" stroke-dasharray="4 3" data-tip="${s.periodo}: ${cred(s.credCursando)} créd. em andamento"/>`;
     g += `<text x="${x + bw / 2}" y="${H - 20}" text-anchor="middle">${s.periodo}</text>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Créditos aprovados e reprovados por semestre">${g}</svg>
-  <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Aprovados</span><span><i class="sw" style="background:var(--bad)"></i>Reprovados</span><span><i class="sw" style="border:2px dashed var(--run);background:none"></i>Em andamento</span></div>`;
+  <div class="legend"><span><i class="sw" style="background:var(--st-cum)"></i>Aprovados</span><span><i class="sw" style="background:var(--bad)"></i>Reprovados</span><span><i class="sw" style="border:2px dashed var(--st-and);background:none"></i>Em andamento</span></div>`;
 }
 function graficoMedia(sem) {
   const pts = sem.filter((s) => s.media != null);
