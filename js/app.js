@@ -792,7 +792,9 @@ document.addEventListener('mousemove', (e) => {
   const t = e.target.closest?.('[data-tip]');
   if (!t) { tip.style.display = 'none'; return; }
   tip.textContent = t.getAttribute('data-tip'); tip.style.display = 'block';
+  tip.style.left = '0px'; // mede a largura natural, sem quebra por falta de espaço à direita
   const tw = tip.offsetWidth;
-  tip.style.left = Math.max(4, e.clientX + 12 + tw > innerWidth - 4 ? e.clientX - tw - 12 : e.clientX + 12) + 'px'; tip.style.top = e.clientY + 14 + 'px';
+  const esq = t.dataset.tipLado === 'esq' || e.clientX + 12 + tw > innerWidth - 4;
+  tip.style.left = Math.max(4, esq ? e.clientX - tw - 12 : e.clientX + 12) + 'px'; tip.style.top = e.clientY + 14 + 'px';
 });
 render();
