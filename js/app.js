@@ -21,7 +21,7 @@ try { const salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); if (salvo) 
 if (!S.tentativas) { S = { ...S, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignora */ } };
 
-const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['fluxograma', 'Fluxograma'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
+const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['fluxograma', 'Fluxograma'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
 const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
 const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
