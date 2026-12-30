@@ -21,7 +21,7 @@ try { const salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); if (salvo) 
 if (!S.tentativas) { S = { ...S, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignora */ } };
 
-const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
+const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['proximo', 'Próximo semestre'], ['fluxograma', 'Fluxograma'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
 const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
 const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
@@ -43,7 +43,7 @@ function recalcular() { est = E.construirEstado(S.tentativas, { ingresso: S.meta
 function render() {
   recalcular();
   $('#tabs').innerHTML = ABAS.filter(([id]) => id !== 'painel').map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
-  const v = { painel, disciplinas, desempenho, proximo, trajetoria, ementario, dados }[S.aba]();
+  const v = { painel, disciplinas, desempenho, proximo, trajetoria, fluxograma, ementario, dados }[S.aba]();
   const falhas = S.demo ? [] : (S.diag?.paginas || []).filter((p) => p.codigos > p.lidas);
   const perdidos = falhas.reduce((a, p) => a + p.codigos - p.lidas, 0);
   const avisoLeitura = perdidos ? `<div class="banner"><span><strong>Atenção: ${perdidos} disciplina${perdidos > 1 ? 's' : ''} do PDF não ${perdidos > 1 ? 'foram lidas' : 'foi lida'}</strong> (página${falhas.length > 1 ? 's' : ''} ${falhas.map((p) => p.n).join(', ')}). Os números abaixo podem estar incompletos. Em "Meus dados", baixe o diagnóstico e envie pelo "Reportar erro" no rodapé.</span><button class="btn" data-ir="dados">Meus dados</button></div>` : '';
@@ -339,6 +339,87 @@ function trajetoria() {
   </section>`;
 }
 
+// ---------- FLUXOGRAMA ----------
+let fxFixa = null; let fxCadeia = false;
+const FX_LIBERA = (() => { const m = new Map(E.COMPONENTES.map((c) => [c.id, []])); E.COMPONENTES.forEach((c) => c.pre.forEach((p) => m.get(p)?.push(c.id))); return m; })();
+function fluxograma() {
+  const col = (p) => E.COMPONENTES.filter((c) => c.periodo === p);
+  return `
+  <section class="panel"><h2>Fluxograma das disciplinas</h2>
+    <p class="muted small" style="margin:4px 0 12px">Passe o mouse (ou toque) sobre uma disciplina para ver o que ela exige e o que ela libera. Clique para fixar a seleção; clique de novo, ou em "Limpar", para soltar.</p>
+    <div class="fx-leg">
+      <span class="fx-chip" style="--c:var(--pre)">Pré-requisito direto</span><span class="fx-chip" style="--c:var(--dep)">Libera diretamente</span><span class="fx-chip" style="--c:var(--ink)">Disciplina selecionada</span>
+      <span class="fx-sep"></span>
+      <span class="fx-st st-cumprida">Cumprida</span><span class="fx-st st-andamento">Em andamento</span><span class="fx-st st-liberada">Liberada</span><span class="fx-st st-bloqueada">Bloqueada</span>
+    </div>
+    <div class="row" style="gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap">
+      <label class="chk"><input type="checkbox" id="fxcadeia" ${fxCadeia ? 'checked' : ''}> Mostrar a cadeia completa (pré-requisitos dos pré-requisitos e tudo que vem depois)</label>
+      <button class="btn alt" type="button" id="fxlimpar">Limpar</button>
+    </div>
+    <div id="fxinfo" class="fx-info" aria-live="polite"></div>
+  </section>
+  <section class="panel" style="padding:0"><div class="fx-scroll" id="fxscroll"><div class="fx" id="fx">
+    <svg class="fx-svg" id="fxsvg" aria-hidden="true"></svg>
+    ${[...Array(10)].map((_, i) => `<div class="fx-col"><h3>${i + 1}º período</h3>${col(i + 1).map((c) => {
+      const st = est.comps.get(c.id)?.status || 'bloqueada';
+      return `<button type="button" class="fx-no st-${st}" data-fx="${c.id}"><span class="fx-n">${esc(c.nome)}</span><span class="fx-m">${c.ch} h · ${STATUS[st]}</span></button>`;
+    }).join('')}</div>`).join('')}
+  </div></div></section>`;
+}
+function fxRelacionados(id) {
+  const pre = new Set(); const dep = new Set();
+  const sobe = (x) => { for (const p of E.POR_ID.get(x)?.pre || []) if (!pre.has(p)) { pre.add(p); if (fxCadeia) sobe(p); } };
+  const desce = (x) => { for (const d of FX_LIBERA.get(x) || []) if (!dep.has(d)) { dep.add(d); if (fxCadeia) desce(d); } };
+  sobe(id); desce(id); return { pre, dep };
+}
+function fxAplicar(id) {
+  const raiz = document.getElementById('fx'); if (!raiz) return;
+  const svg = document.getElementById('fxsvg'); const info = document.getElementById('fxinfo');
+  raiz.querySelectorAll('.fx-no').forEach((b) => b.classList.remove('fx-sel', 'fx-pre', 'fx-dep', 'fx-apagado'));
+  svg.innerHTML = '';
+  if (!id) { raiz.classList.remove('fx-ativo'); info.innerHTML = ''; return; }
+  const { pre, dep } = fxRelacionados(id);
+  raiz.classList.add('fx-ativo');
+  const el = (x) => raiz.querySelector(`[data-fx="${x}"]`);
+  raiz.querySelectorAll('.fx-no').forEach((b) => {
+    const x = b.dataset.fx;
+    if (x === id) b.classList.add('fx-sel'); else if (pre.has(x)) b.classList.add('fx-pre'); else if (dep.has(x)) b.classList.add('fx-dep'); else b.classList.add('fx-apagado');
+  });
+  const c = E.POR_ID.get(id); const st = est.comps.get(id)?.status || 'bloqueada';
+  const nomes = (set) => set.size ? [...set].map((x) => esc(E.POR_ID.get(x).nome)).join('; ') : 'nenhuma';
+  info.innerHTML = `<b>${esc(c.nome)}</b> · ${c.periodo}º período · ${c.ch} h · ${STATUS[st]}<br><span class="fx-t" style="color:var(--pre)">Exige${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(pre)}<br><span class="fx-t" style="color:var(--dep)">Libera${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(dep)}`;
+  const box = raiz.getBoundingClientRect(); svg.setAttribute('width', raiz.scrollWidth); svg.setAttribute('height', raiz.scrollHeight);
+  const lig = (de, para, cor) => {
+    const a = el(de)?.getBoundingClientRect(); const b = el(para)?.getBoundingClientRect(); if (!a || !b) return;
+    const mesma = Math.abs(a.left - b.left) < 4;
+    const x1 = mesma ? a.left + a.width / 2 - box.left : a.right - box.left; const y1 = mesma ? a.bottom - box.top : a.top + a.height / 2 - box.top;
+    const x2 = mesma ? b.left + b.width / 2 - box.left : b.left - box.left; const y2 = mesma ? b.top - box.top : b.top + b.height / 2 - box.top;
+    const dx = mesma ? 0 : Math.max(30, (x2 - x1) / 2); const dy = mesma ? Math.max(20, (y2 - y1) / 2) : 0;
+    svg.insertAdjacentHTML('beforeend', `<path d="M${x1},${y1} C${x1 + dx},${y1 + dy} ${x2 - dx},${y2 - dy} ${x2},${y2}" stroke="${cor}" marker-end="url(#fxseta-${cor === 'var(--pre)' ? 'p' : 'd'})"/>`);
+  };
+  svg.insertAdjacentHTML('afterbegin', '<defs><marker id="fxseta-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--pre)" stroke="none"/></marker><marker id="fxseta-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--dep)" stroke="none"/></marker></defs>');
+  const conj = new Set([id, ...pre, ...dep]);
+  for (const x of conj) for (const p of E.POR_ID.get(x)?.pre || []) if (conj.has(p)) {
+    const doPre = pre.has(x) || x === id; // arestas do lado dos pré-requisitos em azul, do lado dos liberados em verde
+    lig(p, x, doPre && (pre.has(p) || p === id || x === id) && !dep.has(x) ? 'var(--pre)' : 'var(--dep)');
+  }
+
+}
+function fxLigar() {
+  const raiz = document.getElementById('fx'); if (!raiz) return;
+  const atual = () => fxFixa;
+  raiz.querySelectorAll('.fx-no').forEach((b) => {
+    b.onmouseenter = () => { if (!fxFixa) fxAplicar(b.dataset.fx); };
+    b.onfocus = () => { if (!fxFixa) fxAplicar(b.dataset.fx); };
+    b.onclick = () => { fxFixa = fxFixa === b.dataset.fx ? null : b.dataset.fx; fxAplicar(fxFixa || b.dataset.fx); };
+  });
+  raiz.onmouseleave = () => { if (!atual()) fxAplicar(null); };
+  const lim = document.getElementById('fxlimpar'); if (lim) lim.onclick = () => { fxFixa = null; fxAplicar(null); };
+  const cad = document.getElementById('fxcadeia'); if (cad) cad.onchange = () => { fxCadeia = cad.checked; const id = fxFixa || document.querySelector('.fx-sel')?.dataset.fx || null; fxAplicar(id); };
+  fxAplicar(fxFixa);
+}
+window.addEventListener('resize', () => { if (document.getElementById('fx')) fxAplicar(fxFixa || document.querySelector('.fx-sel')?.dataset.fx || null); });
+
 // ---------- EMENTÁRIO ----------
 const PERGAMUM = 'https://uft.pergamum.com.br/pesquisa_geral';
 // Título da obra a partir da referência ABNT (autor. Título: subtítulo. edição...). Usado só para montar a busca no acervo.
@@ -482,6 +563,7 @@ function ligar() {
   }
   document.querySelectorAll('[data-gsel]').forEach((el) => { el.onchange = () => { S.gradeSel = { ...(S.gradeSel || {}), [el.dataset.gsel]: el.checked }; salvar(); render(); }; });
   document.querySelectorAll('[data-hor]').forEach((i) => i.onchange = () => { const hs = E.lerHorarios(i.value); S.oferta.horarios = { ...(S.oferta.horarios || {}) }; if (hs.length) S.oferta.horarios[i.dataset.hor] = hs; else delete S.oferta.horarios[i.dataset.hor]; salvar(); render(); });
+  fxLigar();
   const eb = document.getElementById('embusca');
   if (eb) {
     eb.oninput = () => { ementaBusca = eb.value; filtrarEmenta(); };
