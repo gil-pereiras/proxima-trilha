@@ -622,7 +622,7 @@ function diagnostico() {
     return c ? c.id : null;
   };
   return {
-    app: 'Próxima Trilha', atualizacao: '28/12/2026', gerado: new Date().toISOString().slice(0, 10),
+    app: 'Próxima Trilha', atualizacao: '30/12/2026', gerado: new Date().toISOString().slice(0, 10),
     navegador: navigator.userAgent.replace(/\s*\(.*?\)/, '').slice(0, 120),
     demo: !!S.demo, matrizLida: S.meta?.matriz || null, ingresso: S.meta?.ingresso || null,
     leitura: S.diag || null,
