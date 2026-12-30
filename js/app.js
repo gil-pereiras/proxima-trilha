@@ -42,6 +42,7 @@ function recalcular() { est = E.construirEstado(S.tentativas, { ingresso: S.meta
 
 function render() {
   recalcular();
+  document.getElementById('fxbalao')?.setAttribute('hidden', '');
   $('#tabs').innerHTML = ABAS.filter(([id]) => id !== 'painel').map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
   const v = { painel, disciplinas, desempenho, proximo, trajetoria, fluxograma, ementario, dados }[S.aba]();
   const falhas = S.demo ? [] : (S.diag?.paginas || []).filter((p) => p.codigos > p.lidas);
@@ -340,13 +341,27 @@ function trajetoria() {
 }
 
 // ---------- FLUXOGRAMA ----------
-let fxFixa = null; let fxCadeia = false;
+let fxFixa = null; let fxCadeia = false; let fxInfoHtml = ''; let fxPos = null;
+function fxBalao(mostrar) {
+  let b = document.getElementById('fxbalao');
+  if (!mostrar || !fxInfoHtml) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'fxbalao'; b.className = 'fx-balao'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = `<button type="button" class="fx-bx" aria-label="Fechar" id="fxbx">×</button>${fxInfoHtml}`;
+  b.hidden = false;
+  const larg = Math.min(340, innerWidth - 16); b.style.width = larg + 'px';
+  const { x, y } = fxPos || { x: innerWidth / 2, y: innerHeight / 2 };
+  let esq = x + 16; if (esq + larg > innerWidth - 8) esq = Math.max(8, x - larg - 16);
+  b.style.left = esq + 'px';
+  const alt = b.offsetHeight; let topo = y + 12; if (topo + alt > innerHeight - 8) topo = Math.max(8, innerHeight - alt - 8);
+  b.style.top = topo + 'px';
+  document.getElementById('fxbx').onclick = () => { fxFixa = null; fxAplicar(null); fxBalao(false); };
+}
 const FX_LIBERA = (() => { const m = new Map(E.COMPONENTES.map((c) => [c.id, []])); E.COMPONENTES.forEach((c) => c.pre.forEach((p) => m.get(p)?.push(c.id))); return m; })();
 function fluxograma() {
   const col = (p) => E.COMPONENTES.filter((c) => c.periodo === p);
   return `
   <section class="panel"><h2>Fluxograma das disciplinas</h2>
-    <p class="muted small" style="margin:4px 0 12px">Passe o mouse (ou toque) sobre uma disciplina para ver o que ela exige e o que ela libera. Clique para fixar a seleção; clique de novo, ou em "Limpar", para soltar.</p>
+    <p class="muted small" style="margin:4px 0 12px">Passe o mouse (ou toque) sobre uma disciplina para realçar o que ela exige e o que ela libera. Clique para fixar a seleção e abrir o balão com os detalhes; clique de novo, ou em "Limpar", para soltar.</p>
     <div class="fx-leg">
       <span class="fx-chip" style="--c:var(--pre)">Pré-requisito direto</span><span class="fx-chip" style="--c:var(--dep)">Libera diretamente</span><span class="fx-chip" style="--c:var(--ink)">Disciplina selecionada</span>
       <span class="fx-sep"></span>
@@ -356,7 +371,6 @@ function fluxograma() {
       <label class="chk"><input type="checkbox" id="fxcadeia" ${fxCadeia ? 'checked' : ''}> Mostrar a cadeia completa (pré-requisitos dos pré-requisitos e tudo que vem depois)</label>
       <button class="btn alt" type="button" id="fxlimpar">Limpar</button>
     </div>
-    <div id="fxinfo" class="fx-info" aria-live="polite"></div>
   </section>
   <section class="panel" style="padding:0"><div class="fx-scroll" id="fxscroll"><div class="fx" id="fx">
     <svg class="fx-svg" id="fxsvg" aria-hidden="true"></svg>
@@ -374,10 +388,10 @@ function fxRelacionados(id) {
 }
 function fxAplicar(id) {
   const raiz = document.getElementById('fx'); if (!raiz) return;
-  const svg = document.getElementById('fxsvg'); const info = document.getElementById('fxinfo');
+  const svg = document.getElementById('fxsvg');
   raiz.querySelectorAll('.fx-no').forEach((b) => b.classList.remove('fx-sel', 'fx-pre', 'fx-dep', 'fx-apagado'));
   svg.innerHTML = '';
-  if (!id) { raiz.classList.remove('fx-ativo'); info.innerHTML = ''; return; }
+  if (!id) { raiz.classList.remove('fx-ativo'); fxInfoHtml = ''; return; }
   const { pre, dep } = fxRelacionados(id);
   raiz.classList.add('fx-ativo');
   const el = (x) => raiz.querySelector(`[data-fx="${x}"]`);
@@ -387,7 +401,7 @@ function fxAplicar(id) {
   });
   const c = E.POR_ID.get(id); const st = est.comps.get(id)?.status || 'bloqueada';
   const nomes = (set) => set.size ? [...set].map((x) => esc(E.POR_ID.get(x).nome)).join('; ') : 'nenhuma';
-  info.innerHTML = `<b>${esc(c.nome)}</b> · ${c.periodo}º período · ${c.ch} h · ${STATUS[st]}<br><span class="fx-t" style="color:var(--pre)">Exige${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(pre)}<br><span class="fx-t" style="color:var(--dep)">Libera${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(dep)}`;
+  fxInfoHtml = `<b>${esc(c.nome)}</b> · ${c.periodo}º período · ${c.ch} h · ${STATUS[st]}<br><span class="fx-t" style="color:var(--pre)">Exige${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(pre)}<br><span class="fx-t" style="color:var(--dep)">Libera${fxCadeia ? ' (cadeia completa)' : ''}:</span> ${nomes(dep)}`;
   const box = raiz.getBoundingClientRect(); svg.setAttribute('width', raiz.scrollWidth); svg.setAttribute('height', raiz.scrollHeight);
   const lig = (de, para, cor) => {
     const a = el(de)?.getBoundingClientRect(); const b = el(para)?.getBoundingClientRect(); if (!a || !b) return;
@@ -411,12 +425,13 @@ function fxLigar() {
   raiz.querySelectorAll('.fx-no').forEach((b) => {
     b.onmouseenter = () => { if (!fxFixa) fxAplicar(b.dataset.fx); };
     b.onfocus = () => { if (!fxFixa) fxAplicar(b.dataset.fx); };
-    b.onclick = () => { fxFixa = fxFixa === b.dataset.fx ? null : b.dataset.fx; fxAplicar(fxFixa || b.dataset.fx); };
+    b.onclick = (ev) => { fxFixa = fxFixa === b.dataset.fx ? null : b.dataset.fx; fxPos = { x: ev.clientX || b.getBoundingClientRect().right, y: ev.clientY || b.getBoundingClientRect().top }; fxAplicar(fxFixa || b.dataset.fx); fxBalao(!!fxFixa); if (!fxFixa) fxAplicar(b.dataset.fx); };
   });
   raiz.onmouseleave = () => { if (!atual()) fxAplicar(null); };
-  const lim = document.getElementById('fxlimpar'); if (lim) lim.onclick = () => { fxFixa = null; fxAplicar(null); };
-  const cad = document.getElementById('fxcadeia'); if (cad) cad.onchange = () => { fxCadeia = cad.checked; const id = fxFixa || document.querySelector('.fx-sel')?.dataset.fx || null; fxAplicar(id); };
-  fxAplicar(fxFixa);
+  const lim = document.getElementById('fxlimpar'); if (lim) lim.onclick = () => { fxFixa = null; fxAplicar(null); fxBalao(false); };
+  const cad = document.getElementById('fxcadeia'); if (cad) cad.onchange = () => { fxCadeia = cad.checked; const id = fxFixa || document.querySelector('.fx-sel')?.dataset.fx || null; fxAplicar(id); fxBalao(!!fxFixa); };
+  fxAplicar(fxFixa); fxBalao(false);
+  document.onkeydown = (e) => { if (e.key === 'Escape' && fxFixa) { fxFixa = null; fxAplicar(null); fxBalao(false); } };
 }
 window.addEventListener('resize', () => { if (document.getElementById('fx')) fxAplicar(fxFixa || document.querySelector('.fx-sel')?.dataset.fx || null); });
 
