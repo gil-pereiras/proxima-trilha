@@ -792,6 +792,7 @@ document.addEventListener('mousemove', (e) => {
   const t = e.target.closest?.('[data-tip]');
   if (!t) { tip.style.display = 'none'; return; }
   tip.textContent = t.getAttribute('data-tip'); tip.style.display = 'block';
-  tip.style.left = Math.min(e.clientX + 12, innerWidth - 270) + 'px'; tip.style.top = e.clientY + 14 + 'px';
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.max(4, e.clientX + 12 + tw > innerWidth - 4 ? e.clientX - tw - 12 : e.clientX + 12) + 'px'; tip.style.top = e.clientY + 14 + 'px';
 });
 render();
