@@ -4,6 +4,7 @@ import * as E from './engine.js';
 import { DEMO } from './demo.js';
 import { EMENTAS } from './ementario.js';
 import { ACERVO } from './acervo.js';
+import { docentes, ligarDocentes } from './docentes.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
 
@@ -21,7 +22,7 @@ try { const salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); if (salvo) 
 if (!S.tentativas) { S = { ...S, tentativas: DEMO.tentativas, meta: DEMO.meta, resumo: DEMO.resumo, demo: true }; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignora */ } };
 
-const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['fluxograma', 'Fluxograma'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['dados', 'Meus dados']];
+const ABAS = [['painel', 'Painel'], ['disciplinas', 'Disciplinas'], ['desempenho', 'Desempenho'], ['fluxograma', 'Fluxograma'], ['proximo', 'Próximo semestre'], ['ementario', 'Ementário'], ['trajetoria', 'Trajetória'], ['docentes', 'Docentes'], ['dados', 'Meus dados']];
 const STATUS = { cumprida: 'Cumprida', andamento: 'Em andamento', liberada: 'Liberada', bloqueada: 'Bloqueada' };
 const ICON = { cumprida: '✓', andamento: '◔', liberada: '○', bloqueada: '🔒' };
 const badge = (s) => `<span class="badge b-${s}"><span aria-hidden="true">${ICON[s]}</span>${STATUS[s]}</span>`;
@@ -44,13 +45,14 @@ function render() {
   recalcular();
   document.getElementById('fxbalao')?.setAttribute('hidden', '');
   $('#tabs').innerHTML = ABAS.filter(([id]) => id !== 'painel').map(([id, n]) => `<button role="tab" aria-selected="${S.aba === id}" data-aba="${id}">${n}</button>`).join('');
-  const v = { painel, disciplinas, desempenho, proximo, trajetoria, fluxograma, ementario, dados }[S.aba]();
+  const v = { painel, disciplinas, desempenho, proximo, trajetoria, fluxograma, ementario, docentes, dados }[S.aba]();
   const falhas = S.demo ? [] : (S.diag?.paginas || []).filter((p) => p.codigos > p.lidas);
   const perdidos = falhas.reduce((a, p) => a + p.codigos - p.lidas, 0);
   const avisoLeitura = perdidos ? `<div class="banner"><span><strong>Atenção: ${perdidos} disciplina${perdidos > 1 ? 's' : ''} do PDF não ${perdidos > 1 ? 'foram lidas' : 'foi lida'}</strong> (página${falhas.length > 1 ? 's' : ''} ${falhas.map((p) => p.n).join(', ')}). Os números abaixo podem estar incompletos. Em "Meus dados", baixe o diagnóstico e envie pelo "Reportar erro" no rodapé.</span><button class="btn" data-ir="dados">Meus dados</button></div>` : '';
   const aviso = avisoLeitura + (S.demo ? `<div class="banner info"><strong>Exemplo fictício.</strong> Os números abaixo são de um aluno inventado. Envie seu histórico do SUAP para ver os seus.<button class="btn" data-ir="dados">Enviar histórico</button></div>` : '');
   $('#view').innerHTML = aviso + v;
   ligar();
+  if (S.aba === 'docentes') ligarDocentes();
 }
 
 // ---------- PAINEL ----------

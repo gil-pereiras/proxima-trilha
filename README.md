@@ -18,6 +18,7 @@ Para publicar: Settings → Pages → Deploy from a branch → `main` / `(root)`
 - Próximo semestre: critérios filtráveis; o que mais destrava disciplinas é sempre prioridade.
 - Oferta do semestre: arquivo enviado pelo próprio usuário (PDF, CSV ou TXT); o sistema procura os nomes das disciplinas.
 - Trajetória: cenários por créditos por semestre, respeitando pré-requisitos e o limite de 15 semestres.
+- Docentes: contatos do corpo docente (e-mail, graduação, Lattes, laboratório) e croqui interativo dos laboratórios. Dados inseridos manualmente em `js/docentes.js`.
 
 ## Pendências
 - IRA: o painel exibe o valor lido do histórico. A fórmula oficial (extrato "Coeficiente de Rendimento") ainda não foi implementada, porque o servidor da UFT não era acessível na sessão. Médias por semestre são ponderadas por CH.

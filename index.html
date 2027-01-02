@@ -252,6 +252,102 @@ details > summary { cursor: pointer; font-weight: 600; }
   body.imprimindo .gitem { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: A4 landscape; margin: 10mm; }
 }
+/* ---------- Docentes ---------- */
+.dc { display:flex; flex-direction:column; gap:22px; min-width:0 }
+.dc .head {display:flex; flex-wrap:wrap; gap:12px 20px; justify-content:space-between; align-items:flex-start}
+.dc .coord {background:var(--brand-soft); border:1px solid color-mix(in srgb,var(--brand) 40%,var(--brand-soft)); border-radius:8px; padding:10px 14px; font-size:13.5px; line-height:1.5}
+.dc .coord b {font-family:var(--font-display); font-size:14px}
+.dc .tec {margin-top:8px; padding-top:8px; border-top:1px solid color-mix(in srgb,var(--brand) 30%,var(--brand-soft))}
+.dc .tec b {font-size:13.5px}
+.dc a.wa {display:inline-flex; align-items:center; gap:6px; margin-top:3px; font-weight:600; color:#0b6b3a; text-decoration:none}
+.dc a.wa:hover {text-decoration:underline}
+.dc .grad {display:block; font-size:12.5px; font-weight:400; color:var(--ink-2); margin-top:1px}
+.dc tr.coordr td {background:color-mix(in srgb,var(--brand-soft) 70%,var(--surface))}
+.dc tr.coordr td:first-child {box-shadow:inset 6px 0 0 var(--brand)}
+.dc tr.coordr:hover td {background:var(--brand-soft)}
+.dc .tag.cd {background:var(--brand); color:var(--brand-ink); margin:0 0 3px 0; display:block; width:max-content}
+.dc .cl {line-height:1.3}
+.dc .aviso-dados {background:var(--warn-soft); border:1px solid var(--warn); border-radius:6px; padding:10px 14px; font-size:13px; color:var(--ink); margin:0;}
+.dc .tools {display:flex; flex-wrap:nowrap; gap:10px 12px; align-items:center; margin:14px 0 6px}
+.dc .busca, .dc .sel {border:1px solid var(--line); background:var(--surface); border-radius:6px; padding:7px 10px}
+.dc .busca {flex:1 1 150px; min-width:150px}
+.dc .sel {max-width:100%}
+@media (max-width:980px) {
+.dc .tools {flex-wrap:wrap}
+.dc .busca {flex:1 1 200px}
+}
+.dc .chip {border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:5px 12px; font-size:13px}
+.dc .chip[aria-pressed="true"] {background:var(--brand); color:var(--brand-ink); border-color:var(--brand)}
+.dc .dcont {font-size:13px; color:var(--ink-2); margin:0 0 6px}
+.dc table {width:100%; border-collapse:collapse}
+.dc th {text-align:left; font-size:12px; color:var(--ink-2); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+.dc td {padding:10px; border-bottom:1px solid var(--line); vertical-align:top}
+.dc tr.doc:hover td {background:color-mix(in srgb,var(--brand-soft) 35%,var(--surface))}
+.dc .nome {font-weight:600}
+.dc .tag {display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:4px; background:var(--brand-soft); color:var(--brand); margin-left:6px; vertical-align:1px}
+.dc .mail {display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.dc .mail code {font:500 13px ui-monospace,Menlo,Consolas,monospace; word-break:break-all}
+.dc .cp {border:1px solid var(--line); background:var(--surface); border-radius:5px; padding:1px 8px; font-size:12px}
+.dc .cp:hover {border-color:var(--brand); color:var(--brand)}
+.dc .labs {display:flex; flex-wrap:wrap; gap:5px}
+.dc .lab {border:1.5px solid var(--ok); background:var(--ok-soft); color:var(--ok); border-radius:5px; padding:1px 8px; font-size:12px; font-weight:600; cursor:pointer}
+.dc .lab:hover, .dc .lab.on {background:var(--ok); color:#fff}
+.dc .semlab {color:var(--ink-2); font-size:13px}
+.dc a.lat {display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:13px; color:var(--brand); text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:3px 10px; white-space:nowrap}
+.dc a.lat:hover {border-color:var(--brand); background:var(--brand-soft)}
+.dc .nolat {color:var(--ink-2); font-size:12.5px}
+.dc .labgrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; margin-top:12px}
+.dc .labcard {border:1px solid var(--line); border-left:5px solid var(--ok); border-radius:8px; padding:12px 14px; background:var(--surface); scroll-margin-top:12px}
+.dc .labcard.dest {outline:3px solid var(--run); outline-offset:1px}
+.dc .labcard h3 {font-size:15px; margin-bottom:1px}
+.dc .labcard .sg {font-family:var(--font-display); font-weight:700; color:var(--ok)}
+.dc .labcard p {margin:3px 0 0; font-size:13.5px}
+.dc .dvazio {text-align:center; padding:26px 0; color:var(--ink-2)}
+.dc .aviso {font-size:12.5px; color:var(--ink-2); margin:12px 0 0}
+@media (max-width:760px) {
+.dc table, .dc thead, .dc tbody, .dc tr, .dc td {display:block}
+.dc thead {display:none}
+.dc tr.doc {border:1px solid var(--line); border-radius:8px; margin-bottom:10px; padding:4px 0}
+.dc td {border:0; padding:4px 12px}
+.dc td[data-l]::before {content:attr(data-l); display:block; font-size:11px; font-weight:600; color:var(--ink-2); text-transform:uppercase; letter-spacing:.04em}
+}
+.dc .maparea {display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; margin-top:12px; align-items:stretch}
+.dc .mapcol {display:grid; gap:10px; min-width:0; align-content:start}
+.dc #dc-mapa-box {position:relative; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:color-mix(in srgb,var(--ok-soft) 35%,var(--surface))}
+.dc #dc-mapa-svg {width:100%; height:430px; display:block; cursor:grab; user-select:none}
+.dc #dc-mapa-svg.arrasta {cursor:grabbing}
+.dc #dc-mapa-svg .pin {cursor:pointer}
+.dc #dc-mapa-svg .rot {font:600 12px var(--font-body); fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3.5px; pointer-events:none}
+.dc #dc-mapa-svg .rot.s {font-weight:700; fill:var(--brand)}
+.dc #dc-mapa-svg .rot.o {font-weight:500; fill:var(--ink-2)}
+.dc #dc-mapa-svg .esc {font:600 11px var(--font-body); fill:var(--ink-2)}
+.dc .zoom {position:absolute; top:10px; right:10px; display:grid; gap:4px}
+.dc .zoom button {width:44px; height:34px; border:1px solid var(--line); background:var(--surface); border-radius:6px; font-size:18px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.dc .zoom button:hover {border-color:var(--brand); color:var(--brand)}
+.dc .zoom #dc-z-fit {font-size:12px; font-weight:600}
+.dc #dc-mapa-tip {position:absolute; display:none; pointer-events:none; background:var(--ink); color:var(--bg); padding:5px 9px; border-radius:5px; font-size:12px; z-index:3; max-width:280px}
+.dc .mleg {display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; font-size:12.5px; color:var(--ink-2)}
+.dc .mleg i {display:inline-block; width:11px; height:11px; margin-right:5px; vertical-align:-1px; border:2px solid #fff; box-shadow:0 0 0 1px var(--line)}
+.dc .mleg label {display:inline-flex; gap:6px; align-items:center; cursor:pointer}
+.dc .mleg a {color:var(--brand); font-weight:600; margin-left:auto}
+.dc #dc-mapa-det {border:1px solid var(--line); border-left:5px solid var(--ok); border-radius:8px; padding:12px 14px; background:var(--surface); min-height:74px}
+.dc #dc-mapa-det h3 {font-size:15px; margin-bottom:1px}
+.dc #dc-mapa-det p {margin:3px 0 0; font-size:13.5px}
+.dc .sg {font-family:var(--font-display); font-weight:700; color:var(--ok)}
+.dc .lk {border:0; background:none; padding:0; color:var(--brand); font-weight:600; text-decoration:underline; cursor:pointer; font-size:inherit}
+.dc .listwrap {position:relative; min-height:300px}
+.dc #dc-mapa-lista {position:absolute; inset:0; display:grid; gap:6px; align-content:start; overflow:auto; padding-right:4px}
+.dc .labitem {display:grid; text-align:left; gap:0; border:1px solid var(--line); border-left:4px solid var(--ok); background:var(--surface); border-radius:6px; padding:6px 10px; font-size:12.5px; color:var(--ink-2)}
+.dc .labitem .sg {font-size:13.5px}
+.dc .labitem:hover {border-color:var(--brand); border-left-color:var(--ok)}
+.dc .labitem.on {background:var(--brand-soft); border-color:var(--brand); border-left-color:var(--brand); color:var(--ink)}
+.dc .labitem.on .sg {color:var(--brand)}
+@media (max-width:860px) {
+.dc .maparea {grid-template-columns:1fr}
+.dc .listwrap {min-height:0; height:280px}
+.dc #dc-mapa-svg {height:340px}
+.dc .mleg a {margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -271,7 +367,7 @@ details > summary { cursor: pointer; font-weight: 600; }
   <div class="rodape-linha"><p>©2026 - <b>Próxima Trilha</b>. Todos os direitos reservados.</p><a href="#" id="reportar" class="reportar"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.8 4 1.8 4H5"/></svg>Reportar erro</a></div>
   <p>Idealizado por: <b>Gil Pereira</b>, acadêmico de Engenharia Ambiental da UFT.</p>
   <p>Contato: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a></p>
-  <p class="small muted">Última atualização: 30/12/2026.</p>
+  <p class="small muted">Última atualização: 02/01/2027.</p>
   <p class="rodape-nota">Projeto independente, sem vínculo oficial com a UFT. Os dados do histórico são lidos e guardados apenas no navegador de cada aluno.</p>
 </div>
   <div class="rodape-faixa"><div class="rodape-in"><p>Esta plataforma de orientação de matrícula se adequa somente aos alunos da Engenharia Ambiental, que seguem a matriz do PPC de 2022.</p></div></div></footer>
